@@ -1,0 +1,44 @@
+from pyscipopt import Model, SCIP_PARAMSETTING
+
+if __name__ == "__main__":
+
+    n = int(input())
+    m = int(input())
+
+    a = []
+    for i in range(m):
+        a.append(list(map(float, input().split())))
+
+    model = Model("Atividade_5.4")
+
+    # Definindo as variáveis de decisão
+    x = []
+    for j in range(n):
+        x.append(model.addVar(vtype="C", lb=0, name="x" + str(j + 1)))
+
+    # Função objetivo
+    model.setObjective(sum(x), sense="maximize")
+
+    # Restrições
+    for i in range(m):
+        model.addCons(sum(a[i][j]*x[j] for j in range(n)) <= 10, name="Restricao_" + str(i + 1))
+
+    # Esconde os logs
+    model.hideOutput()
+
+    # Desliga o presolve para o solver distinguir infactível de ilimitado
+    model.setPresolve(SCIP_PARAMSETTING.OFF)
+
+    # Realiza o cálculo
+    model.optimize()
+
+    status = model.getStatus()
+
+    if status == "infeasible":
+        print("INFACTÍVEL")
+    elif status == "unbounded":
+        print("ILIMITADO")
+    else:
+        resultado = model.getObjVal()
+
+        print(round(resultado, 2))
